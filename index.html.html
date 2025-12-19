@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeniusApp 🚀</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;min-height:100vh;padding:1rem}
+.container{max-width:1000px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding:1rem;background:rgba(30,41,59,0.5);border-radius:1rem}
+.btn{padding:0.75rem 1.5rem;border:none;border-radius:0.5rem;cursor:pointer;font-weight:600;transition:transform 0.2s}
+.btn:active{transform:scale(0.95)}
+.btn-primary{background:#6366f1;color:#fff}
+.btn-secondary{background:rgba(30,41,59,0.8);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+.card{background:rgba(30,41,59,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:1rem;padding:1.5rem;margin-bottom:1rem;cursor:pointer;transition:all 0.3s}
+.card:hover{border-color:#6366f1;transform:translateY(-2px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-content{background:#1e293b;padding:2rem;border-radius:1rem;max-width:500px;width:90%}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;margin-bottom:0.5rem;font-weight:600}
+.form-input{width:100%;padding:0.75rem;background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:0.5rem;color:#fff;font-size:1rem}
+.empty{text-align:center;padding:3rem 1rem}
+.emoji{font-size:4rem;margin-bottom:1rem}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:0.5rem;margin-top:1rem}
+.emoji-item{font-size:2rem;padding:0.5rem;cursor:pointer;text-align:center;border-radius:0.5rem;transition:background 0.2s}
+.emoji-item:hover{background:rgba(99,102,241,0.2)}
+.emoji-item.selected{background:rgba(99,102,241,0.4)}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div><h1 id="title">🚀 Ciao Viola!</h1><p id="subtitle" style="color:#94a3b8;margin-top:0.5rem">Pronta a studiare?</p></div>
+<button class="btn btn-secondary" onclick="toggleMode()"><span id="modebtn">⚙️ Papà</span></button>
+</div>
+<div id="content"></div>
+</div>
+
+<div id="modalSubject" class="modal hidden">
+<div class="modal-content">
+<h2 style="margin-bottom:1.5rem">➕ Nuova Materia</h2>
+<div class="form-group"><label class="form-label">Nome</label><input type="text" id="subjectName" class="form-input" placeholder="es: Geografia"></div>
+<div class="form-group"><label class="form-label">Emoji</label><div class="emoji-grid" id="emojiPicker"></div></div>
+<div style="display:flex;gap:0.5rem;margin-top:1.5rem">
+<button class="btn btn-primary" onclick="saveSubject()" style="flex:1">Salva</button>
+<button class="btn btn-secondary" onclick="closeModal('modalSubject')">Annulla</button>
+</div></div></div>
+
+<div id="modalSection" class="modal hidden">
+<div class="modal-content">
+<h2 style="margin-bottom:1.5rem">➕ Nuova Sezione</h2>
+<div class="form-group"><label class="form-label">Titolo</label><input type="text" id="sectionTitle" class="form-input" placeholder="es: Gli Appennini"></div>
+<div class="form-group"><label class="form-label">Contenuto</label><textarea id="sectionContent" class="form-input" rows="5" placeholder="Appunti..."></textarea></div>
+<div style="display:flex;gap:0.5rem;margin-top:1.5rem">
+<button class="btn btn-primary" onclick="saveSection()" style="flex:1">Salva</button>
+<button class="btn btn-secondary" onclick="closeModal('modalSection')">Annulla</button>
+</div></div></div>
+
+<script>
+let mode='viola',subjects=[],currentSubject=null,selectedEmoji='📚';
+const emojis=['📚','🌍','🔬','🎨','🎭','⚽','🎵','💻','🌟','🚀','🎯','🏆','📖','🌈','⚡','🎪'];
+function init(){try{const s=localStorage.getItem('geniusapp');if(s)subjects=JSON.parse(s)}catch(e){console.error(e)}renderEmojiPicker();render()}
+function save(){try{localStorage.setItem('geniusapp',JSON.stringify(subjects))}catch(e){alert('Errore: '+e.message)}}
+function toggleMode(){mode=mode==='viola'?'dad':'viola';currentSubject=null;render()}
+function render(){document.getElementById('title').textContent=mode==='viola'?'🚀 Ciao Viola!':'⚙️ Modalità Papà';document.getElementById('subtitle').textContent=mode==='viola'?'Pronta a studiare?':'Gestisci materie e contenuti';document.getElementById('modebtn').textContent=mode==='viola'?'⚙️ Papà':'👧 Viola';currentSubject!==null?renderSubject():mode==='viola'?renderViola():renderDad()}
+function renderViola(){const c=document.getElementById('content');if(subjects.length===0){c.innerHTML='<div class="empty"><div class="emoji">🚀</div><h2>Nessuna materia</h2><p style="color:#94a3b8">Chiedi a papà!</p></div>';return}c.innerHTML='<div class="grid">'+subjects.map((s,i)=>`<div class="card" onclick="openSubject(${i})"><div style="text-align:center"><div style="font-size:3rem">${s.emoji}</div><div style="font-weight:600;margin-top:0.5rem">${s.name}</div><div style="color:#94a3b8;font-size:0.9rem;margin-top:0.25rem">${s.sections.length} sezioni</div></div></div>`).join('')+'</div>'}
+function renderDad(){const c=document.getElementById('content');let h='<div style="margin-bottom:1rem"><button class="btn btn-primary" onclick="showModalSubject()">➕ Nuova Materia</button></div>';if(subjects.length===0){h+='<div class="empty"><div class="emoji">📚</div><h2>Nessuna materia</h2></div>'}else{h+=subjects.map((s,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:1rem;align-items:center"><div style="font-size:2.5rem">${s.emoji}</div><div><div style="font-weight:600">${s.name}</div><div style="color:#94a3b8;font-size:0.9rem">${s.sections.length} sezioni</div></div></div><div style="display:flex;gap:0.5rem"><button class="btn btn-secondary" onclick="openSubject(${i})">Gestisci</button><button class="btn btn-secondary" onclick="deleteSubject(${i})" style="background:#ef4444">🗑️</button></div></div></div>`).join('')}c.innerHTML=h}
+function renderSubject(){const s=subjects[currentSubject],c=document.getElementById('content');let h=`<button class="btn btn-secondary" onclick="back()" style="margin-bottom:1rem">← Indietro</button><h2 style="margin-bottom:1rem">${s.emoji} ${s.name}</h2>`;if(mode==='dad')h+='<div style="margin-bottom:1rem"><button class="btn btn-primary" onclick="showModalSection()">➕ Nuova Sezione</button></div>';if(s.sections.length===0){h+='<div class="empty"><div class="emoji">📝</div><h3>Nessuna sezione</h3></div>'}else{h+=s.sections.map((sec,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600">${sec.title}</div><div style="color:#94a3b8;font-size:0.9rem;margin-top:0.25rem">${sec.content?sec.content.substring(0,50)+'...':'Nessun contenuto'}</div></div><div style="display:flex;gap:0.5rem">${mode==='dad'?`<button class="btn btn-secondary" onclick="deleteSection(${i})" style="background:#ef4444">🗑️</button>`:`<button class="btn btn-primary">📝 Studia</button>`}</div></div></div>`).join('')}c.innerHTML=h}
+function openSubject(i){currentSubject=i;render()}
+function back(){currentSubject=null;render()}
+function showModalSubject(){selectedEmoji='📚';document.getElementById('subjectName').value='';updateEmojiSelection();document.getElementById('modalSubject').classList.remove('hidden')}
+function showModalSection(){document.getElementById('sectionTitle').value='';document.getElementById('sectionContent').value='';document.getElementById('modalSection').classList.remove('hidden')}
+function closeModal(id){document.getElementById(id).classList.add('hidden')}
+function renderEmojiPicker(){document.getElementById('emojiPicker').innerHTML=emojis.map(e=>`<div class="emoji-item" onclick="selectEmoji('${e}')">${e}</div>`).join('')}
+function selectEmoji(e){selectedEmoji=e;updateEmojiSelection()}
+function updateEmojiSelection(){document.querySelectorAll('.emoji-item').forEach(el=>{el.classList.toggle('selected',el.textContent===selectedEmoji)})}
+function saveSubject(){const n=document.getElementById('subjectName').value.trim();if(!n){alert('⚠️ Inserisci nome');return}subjects.push({name:n,emoji:selectedEmoji,sections:[]});save();closeModal('modalSubject');render();alert('✅ Creata!')}
+function saveSection(){const t=document.getElementById('sectionTitle').value.trim(),c=document.getElementById('sectionContent').value.trim();if(!t){alert('⚠️ Inserisci titolo');return}subjects[currentSubject].sections.push({title:t,content:c});save();closeModal('modalSection');render();alert('✅ Creata!')}
+function deleteSubject(i){if(!confirm('⚠️ Eliminare?'))return;subjects.splice(i,1);save();render()}
+function deleteSection(i){if(!confirm('⚠️ Eliminare?'))return;subjects[currentSubject].sections.splice(i,1);save();render()}
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hidden')})});
+init();
+</script>
+</body>
+</html>
